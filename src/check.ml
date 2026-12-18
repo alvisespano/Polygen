@@ -337,7 +337,7 @@ module Check =
 		match t with
 	    	Zero 			 -> raise (Unexpected ("check.ml: report"))
 	      | Unterm (loc, bs) -> error loc (sprintf "cyclic recursion over circuit %s" (pretty_branches bs))
-  		  | Epsilon loc 	 -> error loc (sprintf "symbol '%s' always produces nothing" sym)
+  		  | Epsilon loc 	 -> warning 1 loc (sprintf "symbol '%s' always produces nothing" sym)
   		  | WeakEpsilon loc  -> warning 1 loc (sprintf "symbol '%s' may produce nothing" sym)
   		  | Term 			 -> ()
 
@@ -348,6 +348,9 @@ module Check =
 	let cache : (GroupSet.t * termination) BranchCache.t = BranchCache.init ()
 
     let check_termination lbs decls start =
+		(* uids are fresh for every grammar checked: entries of earlier checks
+		   would never be used again, only pile up in a long-running program *)
+		let _ = BranchCache.clear cache in
 
 		let rec declare env decls =
 			let _ = check_override decls in
@@ -511,6 +514,6 @@ module Check =
         in
             check_flat decls;
             check_unfolding decls;
-   		    (*check_termination lbs decls start;*)
+   		    check_termination lbs decls start;
 
   end

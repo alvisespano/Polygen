@@ -12,7 +12,7 @@ open Prelude
 open Absyn
 open Err
 open Env
-open Lazy
+let force = Lazy.force (* OCaml 5: open Lazy would shadow List.map *)
 
 module Gen =
   struct

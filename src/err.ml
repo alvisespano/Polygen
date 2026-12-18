@@ -46,7 +46,11 @@ let warning_level = ref 1
 
 let uwarning lv s = if lv <= !warning_level then eprintf "warning: %s\n" s else ()
 
-let uerror s = eprintf "error: %s\n" s; exit 1
+(* raised by every error: the polygen executable prints it and exits,
+   library users such as polygen.js report it as they see fit *)
+exception Fatal of string
+
+let uerror s = raise (Fatal s)
 
 let localized_prompt s (file, ls, cs, le, ce) =
     let locs =
@@ -77,8 +81,10 @@ let merror loc s ss =
 	iter (fun s -> eprintf "       %s\n" s) ss
 
 let mwarning lv loc s ss =
-	warning lv loc s;
-	iter (fun s -> eprintf "         %s\n" s) ss
+	if lv <= !warning_level then begin
+		warning lv loc s;
+		iter (fun s -> eprintf "         %s\n" s) ss
+	end
 
 let minfo ((file, _, _, _, _) as loc) s ss =
     let tab = String.make (String.length file + 2) ' '
