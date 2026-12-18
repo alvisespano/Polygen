@@ -511,6 +511,6 @@ module Check =
         in
             check_flat decls;
             check_unfolding decls;
-   		    (*check_termination lbs decls start;*)
+   		    check_termination lbs decls start;
 
   end
