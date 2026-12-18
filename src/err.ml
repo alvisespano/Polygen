@@ -81,8 +81,10 @@ let merror loc s ss =
 	iter (fun s -> eprintf "       %s\n" s) ss
 
 let mwarning lv loc s ss =
-	warning lv loc s;
-	iter (fun s -> eprintf "         %s\n" s) ss
+	if lv <= !warning_level then begin
+		warning lv loc s;
+		iter (fun s -> eprintf "         %s\n" s) ss
+	end
 
 let minfo ((file, _, _, _, _) as loc) s ss =
     let tab = String.make (String.length file + 2) ' '
