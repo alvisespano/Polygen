@@ -73,6 +73,7 @@ module Cache : functor (Key : CacheKey) ->
   sig
     type 'v t
     val init : unit -> 'v t
+    val clear : 'v t -> unit
     val load : 'v t -> Key.t -> 'v Lazy.t -> 'v
   end
   = functor (Key : CacheKey) ->
@@ -89,6 +90,8 @@ module Cache : functor (Key : CacheKey) ->
     type 'v t = 'v option Tbl.t
 
     let init () = Tbl.create 100
+
+    let clear tbl = Tbl.reset tbl
 
     let load tbl x suspension =
       try

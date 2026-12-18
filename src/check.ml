@@ -348,6 +348,9 @@ module Check =
 	let cache : (GroupSet.t * termination) BranchCache.t = BranchCache.init ()
 
     let check_termination lbs decls start =
+		(* uids are fresh for every grammar checked: entries of earlier checks
+		   would never be used again, only pile up in a long-running program *)
+		let _ = BranchCache.clear cache in
 
 		let rec declare env decls =
 			let _ = check_override decls in
