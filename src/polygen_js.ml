@@ -7,6 +7,9 @@ class type config = object
   method lbs : js_string t js_array t optdef readonly_prop
 end
 
+(* warnings would end up in the browser console at every generation *)
+let () = Polygen_lib.Err.warning_level := 0
+
 let _ =
   export "Polygen"
     (object%js
@@ -30,7 +33,7 @@ let _ =
           |> List.map to_string
           |> Polygen_lib.Prelude.LabelSet.of_labels in
 
-        let decls = Polygen_lib.load_decls grammar in
+        let decls = Polygen_lib.load_decls ~check:true ~lbs ~start grammar in
         match decls with
         | Ok decls -> begin
           let output = Polygen_lib.generate ~lbs ~start decls in

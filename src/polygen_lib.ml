@@ -26,15 +26,19 @@ let error loc s = uerror (localized_prompt s loc)
 let syntax_error file lexbuf s =
   error (localize (Lexing.lexeme_start lexbuf, Lexing.lexeme_end lexbuf)) s
 
-let load_decls grammar =
+let load_decls ?(check=false) ?(lbs=LabelSet.empty) ?(start="S") grammar =
   try
     let _ = jump "stdin" in
     let lexbuf = Lexing.from_string grammar in
     try
       let decls = Parser.source Lexer.token lexbuf in
       let _ = jump_back () in
+      (* as the polygen executable does: undefined symbols, cyclic recursion, ... *)
+      let _ = if check then Check.Check.check lbs decls start in
       Ok (Pre.Pre.pre decls)
     with
+    | Fatal s -> uerror s
+
     | Failure s -> syntax_error "stdin" lexbuf s
 
     |  Parsing.Parse_error ->
