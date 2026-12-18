@@ -136,17 +136,22 @@ let main seed source =
   end
 
 let () =
-  let () =
-    if (Array.length Sys.argv) < 2 || !help
-    then (Arg.usage specl usage; exit 0)
-    else
-      let anon s = sources := !sources @ [s] in
-      Arg.parse specl anon usage in
-
-  let seed = Polygen_lib.pRNG_init ~seed:!seed () in
-
   try
-    iter (main seed) !sources;
-    close_out !dest
-  with Unexpected s ->
-    eprintf "Unexpected termination: %s\n* Please send a bug report to the author at manta@polygen.org\n" s
+    let () =
+      if (Array.length Sys.argv) < 2 || !help
+      then (Arg.usage specl usage; exit 0)
+      else
+        let anon s = sources := !sources @ [s] in
+        Arg.parse specl anon usage in
+
+    let seed = Polygen_lib.pRNG_init ~seed:!seed () in
+
+    try
+      iter (main seed) !sources;
+      close_out !dest
+    with Unexpected s ->
+      eprintf "Unexpected termination: %s\n* Please send a bug report to the author at manta@polygen.org\n" s
+  with Fatal s ->
+    flush stdout;
+    eprintf "error: %s\n" s;
+    exit 1
