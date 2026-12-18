@@ -337,7 +337,7 @@ module Check =
 		match t with
 	    	Zero 			 -> raise (Unexpected ("check.ml: report"))
 	      | Unterm (loc, bs) -> error loc (sprintf "cyclic recursion over circuit %s" (pretty_branches bs))
-  		  | Epsilon loc 	 -> error loc (sprintf "symbol '%s' always produces nothing" sym)
+  		  | Epsilon loc 	 -> warning 1 loc (sprintf "symbol '%s' always produces nothing" sym)
   		  | WeakEpsilon loc  -> warning 1 loc (sprintf "symbol '%s' may produce nothing" sym)
   		  | Term 			 -> ()
 
