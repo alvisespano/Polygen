@@ -10,7 +10,7 @@ open List
 open Prelude
 open Prelude
 open Env
-open Lazy
+(* OCaml 5: open Lazy would shadow List.map *)
 
 module Pre =
   struct

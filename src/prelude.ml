@@ -5,6 +5,9 @@
  * Alvise Spano' (2002)
  *)
 
+(* OCaml >= 4.12: after "open List", modules opening Prelude need the polymorphic compare, not List.compare *)
+let compare = Stdlib.compare
+
 (* global exceptions *)
 exception Unexpected of string
 
